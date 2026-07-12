@@ -274,10 +274,10 @@ impl Client {
         predicate: impl EntityPredicate<Q, F>,
     ) -> AzaleaResult<Box<[Entity]>> {
         let (world_name, position) = {
-            let world_name = self.component::<WorldName>()?;
+            let world_name = self.component::<WorldName>()?.clone();
             let position = self.component::<Position>()?;
 
-            (world_name.clone(), **position)
+            (world_name, **position)
         };
 
         Ok(predicate.find_all_sorted(self.ecs.clone(), &world_name, position))
