@@ -259,7 +259,9 @@ pub fn handle_start_use_item_queued(
         match &hit_result {
             HitResult::Block(r) => {
                 let seq = prediction_handler.start_predicting();
+                println!("force_use: {}", start_use_item.force_use.unwrap_or(false));
                 if r.miss || start_use_item.force_use.unwrap_or(false){
+                    println!("ServerboundUseItem");
                     commands.trigger(SendGamePacketEvent::new(
                         entity,
                         ServerboundUseItem {
