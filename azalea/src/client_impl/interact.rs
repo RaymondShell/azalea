@@ -25,6 +25,7 @@ impl Client {
             entity: self.entity,
             hand: InteractionHand::MainHand,
             force_block: Some(position),
+            force_use: Some(false),
         });
     }
 
@@ -48,11 +49,12 @@ impl Client {
     ///
     /// If we're looking at a block or entity, then it will be clicked. Also see
     /// [`Client::block_interact`] and [`Client::entity_interact`].
-    pub fn start_use_item(&self) {
+    pub fn start_use_item(&self, force_use: Option<bool>) {
         self.ecs.write().write_message(StartUseItemEvent {
             entity: self.entity,
             hand: InteractionHand::MainHand,
             force_block: None,
+            force_use,
         });
     }
 }

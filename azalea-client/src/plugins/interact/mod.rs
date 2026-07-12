@@ -177,6 +177,7 @@ pub struct StartUseItemEvent {
     pub hand: InteractionHand,
     /// See [`StartUseItemQueued::force_block`].
     pub force_block: Option<BlockPos>,
+    pub force_use: Option<bool>,
 }
 pub fn handle_start_use_item_event(
     mut commands: Commands,
@@ -186,6 +187,7 @@ pub fn handle_start_use_item_event(
         commands.entity(event.entity).insert(StartUseItemQueued {
             hand: event.hand,
             force_block: event.force_block,
+            force_use: event.force_use,
         });
     }
 }
@@ -206,6 +208,7 @@ pub struct StartUseItemQueued {
     /// This is useful if you want to interact with a block without looking at
     /// it, but should be avoided to stay compatible with anticheats.
     pub force_block: Option<BlockPos>,
+    pub force_use: Option<bool>,
 }
 #[allow(clippy::type_complexity)]
 pub fn handle_start_use_item_queued(
@@ -256,7 +259,7 @@ pub fn handle_start_use_item_queued(
         match &hit_result {
             HitResult::Block(r) => {
                 let seq = prediction_handler.start_predicting();
-                if r.miss {
+                if r.miss || start_use_item.force_use.unwrap_or(false){
                     commands.trigger(SendGamePacketEvent::new(
                         entity,
                         ServerboundUseItem {

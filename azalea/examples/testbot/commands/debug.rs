@@ -250,9 +250,10 @@ pub fn register(commands: &mut Dispatcher) {
         Ok(1)
     }));
 
-    commands.register(literal("startuseitem").executes(|ctx: &Ctx| {
+    commands.register(literal("startuseitem").then(argument("force_use", bool())).executes(|ctx: &Ctx| {
         let source = ctx.source.lock();
-        source.bot.start_use_item();
+        let force_use = get_bool(ctx, "force_use");
+        source.bot.start_use_item(force_use);
         source.reply("Ok!");
         Ok(1)
     }));
