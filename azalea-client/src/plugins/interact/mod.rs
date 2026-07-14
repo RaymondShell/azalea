@@ -256,10 +256,29 @@ pub fn handle_start_use_item_queued(
             }
         }
 
+        // `force_use` means "use the held item", regardless of what the
+        // crosshair ray happened to hit. Checking it only inside the Block arm
+        // made aiming at an entity send EntityInteractEvent instead, so callers
+        // such as HuntingMacro logged a black-hole use without ever emitting a
+        // ServerboundUseItem packet.
+        if start_use_item.force_use == Some(true) {
+            let seq = prediction_handler.start_predicting();
+            commands.trigger(SendGamePacketEvent::new(
+                entity,
+                ServerboundUseItem {
+                    hand: start_use_item.hand,
+                    seq,
+                    x_rot: look_direction.x_rot(),
+                    y_rot: look_direction.y_rot(),
+                },
+            ));
+            continue;
+        }
+
         match &hit_result {
             HitResult::Block(r) => {
                 let seq = prediction_handler.start_predicting();
-                if r.miss || start_use_item.force_use.unwrap_or(false){
+                if r.miss {
                     commands.trigger(SendGamePacketEvent::new(
                         entity,
                         ServerboundUseItem {
